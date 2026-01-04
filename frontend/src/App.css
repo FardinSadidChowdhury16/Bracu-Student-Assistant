@@ -1,0 +1,590 @@
+/* ---------- Global styles ---------- */
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, sans-serif;
+  background-color: #f5f7fb;
+  color: #222;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul {
+  padding-left: 1.2rem;
+}
+
+/* ---------- Layout shell ---------- */
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Navbar ---------- */
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 24px;
+  background: linear-gradient(90deg, #003366, #005599);
+  color: #fff;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.nav-logo {
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.5px;
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.nav-link {
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nav-link:hover {
+  background-color: rgba(255,255,255,0.15);
+}
+
+.nav-auth {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.nav-user {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-role-badge {
+  background-color: #f39c12;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+
+.nav-logout-btn {
+  border: none;
+  background-color: #e74c3c;
+  color: #fff;
+  padding: 6px 12px;
+  font-size: 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.05s ease;
+}
+
+.nav-logout-btn:hover {
+  background-color: #c0392b;
+  transform: translateY(-1px);
+}
+
+/* ---------- Main content ---------- */
+
+.main-content {
+  flex: 1;
+  padding: 24px 16px 32px;
+}
+
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.page-title {
+  margin: 0 0 8px;
+  font-size: 26px;
+  font-weight: 700;
+  color: #222;
+}
+
+.page-subtitle {
+  margin: 0 0 20px;
+  font-size: 14px;
+  color: #666;
+}
+
+/* ---------- Cards & sections ---------- */
+
+.form-card,
+.section-card {
+  background-color: #fff;
+  border-radius: 8px;
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+/* ---------- Forms ---------- */
+
+.form-grid {
+  display: grid;
+  gap: 12px;
+  max-width: 420px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.form-field label {
+  font-weight: 500;
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: 14px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  border: 1px solid #ccd1dd;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59,130,246,0.25);
+}
+
+textarea {
+  min-height: 60px;
+  resize: vertical;
+}
+
+.button-primary {
+  border: none;
+  background-color: #2563eb;
+  color: #fff;
+  padding: 8px 14px;
+  font-size: 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  justify-self: flex-start;
+  transition: background-color 0.15s ease, transform 0.05s ease,
+    box-shadow 0.1s ease;
+}
+
+.button-primary:hover {
+  background-color: #1d4ed8;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+}
+
+/* ---------- Status messages ---------- */
+
+.status-text {
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.status-text.error {
+  color: #c0392b;
+}
+
+.status-text.success {
+  color: #16a34a;
+}
+
+/* ---------- Generic list cards (Lost & Found, Rides, etc.) ---------- */
+
+.list-card {
+  background-color: #fff;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+}
+
+.list-badge {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background-color: #003366;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+/* ---------- Home page tiles ---------- */
+
+.home-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.home-tile {
+  background-color: #ffffff;
+  border-radius: 8px;
+  padding: 10px 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  border: 1px solid #e2e8f0;
+}
+
+.home-tile h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.home-tile p {
+  margin: 2px 0;
+  font-size: 13px;
+  color: #4b5563;
+}
+
+/* ---------- Alumni page ---------- */
+
+.alumni-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.alumni-card {
+  background-color: #ffffff;
+  border-radius: 8px;
+  padding: 10px 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  border: 1px solid #e2e8f0;
+}
+
+.alumni-card-name {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.alumni-card-line {
+  margin: 2px 0;
+  font-size: 13px;
+  color: #4b5563;
+}
+
+/* ---------- Near Stationery page ---------- */
+
+.stationery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.stationery-card {
+  background-color: #ffffff;
+  border-radius: 8px;
+  padding: 10px 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  border: 1px solid #e2e8f0;
+}
+
+.stationery-card-name {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.stationery-card-location {
+  margin: 2px 0 4px;
+  font-size: 13px;
+  color: #4b5563;
+}
+
+.stationery-card-meta {
+  margin: 1px 0;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+/* ---------- Medical & Health Centers page ---------- */
+
+.medical-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.medical-card {
+  background-color: #ffffff;
+  border-radius: 8px;
+  padding: 10px 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  border: 1px solid #e2e8f0;
+}
+
+.medical-card-name {
+  margin: 0 0 2px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.medical-card-type {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: #2563eb;
+  font-weight: 500;
+}
+
+.medical-card-line {
+  margin: 2px 0;
+  font-size: 13px;
+  color: #4b5563;
+}
+
+/* ---------- Lab Market page ---------- */
+
+.lab-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.lab-card {
+  background-color: #ffffff;
+  border-radius: 8px;
+  padding: 10px 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  border: 1px solid #e2e8f0;
+}
+
+.lab-card-title {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.lab-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.lab-card-price {
+  margin: 2px 0;
+  font-weight: 600;
+  color: #16a34a;
+}
+
+.lab-card-cond {
+  margin: 1px 0;
+  font-size: 13px;
+  color: #4b5563;
+}
+
+.lab-card-contact {
+  margin: 1px 0;
+  font-size: 13px;
+  color: #1f2933;
+}
+
+.lab-card-desc {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #4b5563;
+}
+
+/* ---------- Course Tree page ---------- */
+
+.course-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.course-tab {
+  border: 1px solid #dbe2ee;
+  background: #ffffff;
+  color: #1f2933;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.course-tab:hover {
+  background: #f1f5ff;
+  border-color: #b9c8ff;
+}
+
+.course-tab.active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: white;
+}
+
+.course-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.course-card {
+  background-color: #ffffff;
+  border-radius: 8px;
+  padding: 10px 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  border: 1px solid #e2e8f0;
+}
+
+.course-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.course-code {
+  background: #003366;
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.course-credits {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.course-title {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.course-prereq {
+  margin: 0;
+  font-size: 13px;
+  color: #4b5563;
+}
+
+.course-prereq.muted {
+  color: #9aa4b2;
+}
+
+/* ---------- HOME FULL SCREEN HERO (covers whole screen) ---------- */
+
+.home-hero-fullscreen {
+  position: relative;
+  width: 100vw;
+  height: calc(100vh - 56px);
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  overflow: hidden;
+  background: #000;
+}
+
+.home-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  display: block;
+  filter: brightness(0.75);
+}
+
+.home-hero-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 22px 24px;
+  color: white;
+  background: linear-gradient(
+    to top,
+    rgba(0,0,0,0.70),
+    rgba(0,0,0,0.10)
+  );
+}
+
+.home-hero-title {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 800;
+}
+
+.home-hero-text {
+  margin: 8px 0 0;
+  max-width: 780px;
+  font-size: 14px;
+  color: rgba(255,255,255,0.92);
+}
+
+/* ---------- Small screen tweaks ---------- */
+
+@media (max-width: 768px) {
+  .navbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .nav-links {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .main-content {
+    padding: 16px 10px 24px;
+  }
+
+  .home-hero-fullscreen {
+    height: calc(100vh - 110px);
+  }
+
+  .home-hero-title {
+    font-size: 22px;
+  }
+}
