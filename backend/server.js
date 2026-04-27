@@ -14,7 +14,7 @@ app.use((req, res, next) => {
   next();
 });
 
-// Admin-only (demo)
+// Admin-only (demo security)
 const ADMIN_SECRET = process.env.ADMIN_SECRET || 'bracu_admin_123';
 function requireAdmin(req, res, next) {
   const secret = req.headers['x-admin-secret'];
@@ -29,6 +29,21 @@ mongoose
   .catch((err) => console.error('❌ MongoDB connection error:', err));
 
 /* ------------------- Schemas ------------------- */
+
+// Alumni (NEW)
+const Alumni = mongoose.model(
+  'Alumni',
+  new mongoose.Schema({
+    name: { type: String, required: true },
+    department: String,
+    batch: String,
+    position: String,
+    email: String,
+    phone: String,
+    linkedin: String,
+    createdAt: { type: Date, default: Date.now },
+  })
+);
 
 // Lost & Found
 const LostFoundItem = mongoose.model(
@@ -108,64 +123,48 @@ const Job = mongoose.model(
   })
 );
 
-// To-Let
-const ToLetPost = mongoose.model(
-  'ToLetPost',
-  new mongoose.Schema({
-    title: { type: String, required: true },
-    location: { type: String, required: true },
-    rent: Number,
-    availableFrom: String,
-    contact: { type: String, required: true },
-    description: String,
-    postedBy: String,
-    createdAt: { type: Date, default: Date.now },
-  })
-);
-
-// Faculty Review (course-wise)
-const FacultyReview = mongoose.model(
-  'FacultyReview',
-  new mongoose.Schema({
-    courseCode: { type: String, required: true },   // e.g., CSE220
-    facultyName: { type: String, required: true },  // e.g., Dr. X
-    rating: { type: Number, required: true },       // 1..5
-    comment: { type: String, required: true },
-    postedBy: String,
-    createdAt: { type: Date, default: Date.now },
-  })
-);
-
-// Events (admin creates)
-const Event = mongoose.model(
-  'Event',
-  new mongoose.Schema({
-    name: { type: String, required: true },
-    date: { type: String, required: true }, // YYYY-MM-DD
-    time: String,
-    location: String,
-    description: String,
-    createdAt: { type: Date, default: Date.now },
-  })
-);
-
-// Thesis group finding
-const ThesisPost = mongoose.model(
-  'ThesisPost',
-  new mongoose.Schema({
-    topic: { type: String, required: true },
-    requirements: { type: String, required: true },
-    contact: { type: String, required: true },
-    supervisor: String,
-    postedBy: String,
-    createdAt: { type: Date, default: Date.now },
-  })
-);
-
 /* ------------------- Basic routes ------------------- */
 
 app.get('/', (req, res) => res.send('BRACU Student Assistant API (port 5002)'));
 app.get('/api/health', (req, res) => res.json({ status: 'ok', message: 'Health route on port 5002' }));
+
+/* ------------------- Alumni API (NEW) ------------------- */
+
+// Anyone can view alumni
+app.get('/api/alumni', async (req, res) => {
+  try {
+    const items = await Alumni.find().sort({ createdAt: -1 });
+    res.json(items);
+  } catch (err) {
+    console.error('alumni GET error:', err);
+    res.status(500).json({ error: 'Failed to fetch alumni' });
+  }
+});
+
+// Admin can add alumni
+app.post('/api/alumni', requireAdmin, async (req, res) => {
+  try {
+    const { name } = req.body;
+    if (!name) return res.status(400).json({ error: 'Name is required' });
+
+    const saved = await new Alumni(req.body).save();
+    res.status(201).json(saved);
+  } catch (err) {
+    console.error('alumni POST error:', err);
+    res.status(500).json({ error: 'Failed to create alumni' });
+  }
+});
+
+// Admin can delete alumni
+app.delete('/api/alumni/:id', requireAdmin, async (req, res) => {
+  try {
+    await Alumni.findByIdAndDelete(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('alumni DELETE error:', err);
+    res.status(500).json({ error: 'Failed to delete alumni' });
+  }
+});
 
 /* ------------------- Lost & Found ------------------- */
 
@@ -272,109 +271,6 @@ app.delete('/api/jobs/:id', requireAdmin, async (req, res) => {
   res.json({ success: true });
 });
 
-/* ------------------- To-Let ------------------- */
-
-// optional search by location: /api/tolet?location=uttara
-app.get('/api/tolet', async (req, res) => {
-  const q = (req.query.location || '').trim().toLowerCase();
-  let posts = await ToLetPost.find().sort({ createdAt: -1 });
-
-  if (q) {
-    posts = posts.filter((p) => (p.location || '').toLowerCase().includes(q));
-  }
-
-  res.json(posts);
-});
-
-app.post('/api/tolet', async (req, res) => {
-  const { title, location, contact } = req.body;
-  if (!title || !location || !contact) return res.status(400).json({ error: 'Title, location and contact are required' });
-
-  const rentNum = req.body.rent ? parseFloat(req.body.rent) : undefined;
-  if (req.body.rent && Number.isNaN(rentNum)) return res.status(400).json({ error: 'Rent must be a number' });
-
-  const saved = await new ToLetPost({ ...req.body, rent: rentNum }).save();
-  res.status(201).json(saved);
-});
-
-app.delete('/api/tolet/:id', requireAdmin, async (req, res) => {
-  await ToLetPost.findByIdAndDelete(req.params.id);
-  res.json({ success: true });
-});
-
-/* ------------------- Faculty Review ------------------- */
-
-app.get('/api/faculty-reviews', async (req, res) => {
-  // optional filter: /api/faculty-reviews?courseCode=CSE220
-  const courseCode = (req.query.courseCode || '').trim().toUpperCase();
-
-  let reviews = await FacultyReview.find().sort({ createdAt: -1 });
-  if (courseCode) {
-    reviews = reviews.filter((r) => (r.courseCode || '').toUpperCase() === courseCode);
-  }
-  res.json(reviews);
-});
-
-app.post('/api/faculty-reviews', async (req, res) => {
-  const { courseCode, facultyName, rating, comment } = req.body;
-  if (!courseCode || !facultyName || !rating || !comment) {
-    return res.status(400).json({ error: 'courseCode, facultyName, rating, comment are required' });
-  }
-
-  const ratingNum = parseInt(rating, 10);
-  if (Number.isNaN(ratingNum) || ratingNum < 1 || ratingNum > 5) {
-    return res.status(400).json({ error: 'Rating must be 1 to 5' });
-  }
-
-  const saved = await new FacultyReview({ ...req.body, rating: ratingNum }).save();
-  res.status(201).json(saved);
-});
-
-app.delete('/api/faculty-reviews/:id', requireAdmin, async (req, res) => {
-  await FacultyReview.findByIdAndDelete(req.params.id);
-  res.json({ success: true });
-});
-
-/* ------------------- Events ------------------- */
-
-app.get('/api/events', async (req, res) => {
-  const events = await Event.find().sort({ date: 1 });
-  res.json(events);
-});
-
-// Admin can post events
-app.post('/api/events', requireAdmin, async (req, res) => {
-  const { name, date } = req.body;
-  if (!name || !date) return res.status(400).json({ error: 'Event name and date are required' });
-
-  const saved = await new Event(req.body).save();
-  res.status(201).json(saved);
-});
-
-app.delete('/api/events/:id', requireAdmin, async (req, res) => {
-  await Event.findByIdAndDelete(req.params.id);
-  res.json({ success: true });
-});
-
-/* ------------------- Thesis Group ------------------- */
-
-app.get('/api/thesis-posts', async (req, res) => {
-  const posts = await ThesisPost.find().sort({ createdAt: -1 });
-  res.json(posts);
-});
-
-app.post('/api/thesis-posts', async (req, res) => {
-  const { topic, requirements, contact } = req.body;
-  if (!topic || !requirements || !contact) return res.status(400).json({ error: 'Topic, requirements and contact are required' });
-
-  const saved = await new ThesisPost(req.body).save();
-  res.status(201).json(saved);
-});
-
-app.delete('/api/thesis-posts/:id', requireAdmin, async (req, res) => {
-  await ThesisPost.findByIdAndDelete(req.params.id);
-  res.json({ success: true });
-});
-
 /* ------------------- Start ------------------- */
+
 app.listen(PORT, () => console.log(`🚀 Server running on http://localhost:${PORT}`));
